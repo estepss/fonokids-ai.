@@ -30,6 +30,12 @@ html.no-icons .material-symbols-outlined{visibility:hidden;width:0}
 .air{opacity:0}.show-air .air{opacity:1;animation:air 1s infinite linear}@keyframes air{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
 .chart text{fill:#717785;font-size:11px;font-family:"Plus Jakarta Sans",sans-serif}
 details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}
+/* utilidades añadidas para el portal de familias */
+.items-stretch{align-items:stretch}.justify-end{justify-content:flex-end}.justify-start{justify-content:flex-start}.self-center{align-self:center}
+.max-w-3xl{max-width:48rem}.min-h-\[90px\]{min-height:90px}.pt-3{padding-top:.75rem}.w-5{width:1.25rem}.h-5{height:1.25rem}
+@media (min-width:640px){.sm\:items-center{align-items:center}.sm\:gap-4{gap:1rem}.sm\:p-5{padding:1.25rem}}
+@media (min-width:768px){.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -576,11 +582,11 @@ function ava(s,size='w-12 h-12',emo='text-2xl'){const a=animal(s.animal),x=acc(s
 /* ============ router ============ */
 const AUTH=['aula','lista','reportes'];
 const KIDV=['mapa','practica','resultado','taller'];
-const VIEWS=['inicio','ingreso','familia','alumnos',...KIDV,...AUTH];
+const VIEWS=['inicio','ingreso','familia','fprogreso','fcasa','fmensajes','fpermiso','alumnos',...KIDV,...AUTH];
 function route(){let h=(location.hash||'#inicio').slice(1);if(!VIEWS.includes(h))h='inicio';
-  if(AUTH.includes(h)&&!S.auth)h='ingreso';if(KIDV.includes(h)&&!S.ui.student)h='alumnos';
+  if(AUTH.includes(h)&&!S.auth)h='ingreso';if(KIDV.includes(h)&&!S.ui.student)h='alumnos';if(FAMV.includes(h)&&!famStu())h='familia';
   stopArt();closeModal();
-  const R={inicio:vInicio,ingreso:vIngreso,familia:vFamilia,alumnos:vAlumnos,mapa:vMapa,practica:vPractica,resultado:vResultado,taller:vTaller,aula:vAula,lista:vLista,reportes:vReportes};
+  const R={inicio:vInicio,ingreso:vIngreso,familia:vFamilia,fprogreso:vFamProgreso,fcasa:vFamCasa,fmensajes:vFamMensajes,fpermiso:vFamPermiso,alumnos:vAlumnos,mapa:vMapa,practica:vPractica,resultado:vResultado,taller:vTaller,aula:vAula,lista:vLista,reportes:vReportes};
   R[h]();window.scrollTo(0,0)}
 const go=h=>{if(location.hash==='#'+h)route();else location.hash=h};
 const ACT={};
@@ -645,7 +651,7 @@ const kb={blue:'kpress inline-flex items-center justify-center gap-2 px-7 min-h-
   mint:'kpress inline-flex items-center justify-center gap-2 px-7 min-h-[56px] rounded-full bg-tertiary-container text-white font-child text-title-child shadow-[0_6px_0_0_#00531e] active:shadow-[0_2px_0_0_#00531e] disabled:opacity-40',
   soft:'kpress inline-flex items-center justify-center gap-2 px-5 min-h-[48px] rounded-full bg-surface-container text-on-surface font-child font-bold text-[16px] shadow-[0_4px_0_0_#c0c6d6] active:shadow-[0_1px_0_0_#c0c6d6] disabled:opacity-40 disabled:cursor-not-allowed'};
 const card='bg-white rounded-lg shadow-[0_12px_24px_-4px_rgba(0,136,255,0.12)]';
-ACT.exitKid=()=>{S.ui.student=null;S.ui.home=false;save();go('alumnos')};
+ACT.exitKid=()=>{const home=S.ui.home;S.ui.student=null;S.ui.home=false;save();go(home&&famStu()?'fcasa':'alumnos')};
 
 /* ---------- INICIO ---------- */
 function vInicio(){
@@ -657,11 +663,11 @@ function vInicio(){
         <div class="flex flex-col gap-3"><span class="inline-flex w-fit items-center gap-2 px-4 py-1 rounded-full bg-white/20 font-pro text-label-md uppercase tracking-wider">Ruta de fonemas peruanos <span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed"></span> 1.° y 2.° grado</span>
           <h1 class="font-child text-display-child">Evaluación fonética para la I.E. N.° 6053</h1>
           <p class="font-child text-body-child text-primary-fixed">Los niños juegan con los sonidos y su llamita los guía. La docente ve qué fonemas reforzar en cada estudiante.</p>
-          <div class="flex flex-wrap gap-3 mt-2"><a href="#alumnos" class="${kb.sun}">Soy estudiante ${ic('play_arrow','fill')}</a><a href="#aula" class="${kb.soft}">Panel docente 👩‍🏫</a></div></div>
+          <div class="flex flex-wrap gap-3 mt-2"><a href="#alumnos" class="${kb.sun}">Soy estudiante ${ic('play_arrow','fill')}</a><a href="#aula" class="${kb.soft}">Panel docente 👩‍🏫</a><a href="#familia" class="${kb.soft}">Soy familia 👪</a></div></div>
         <div class="justify-self-center w-48 h-48 sm:w-60 sm:h-60 rounded-full bg-white/90 p-2 shadow-xl"><img src="${IMG.llama}" alt="Llamita astronauta, la mascota de FonoKIDS" class="w-full h-full rounded-full object-cover"></div>
       </div></section>
     <div class="grid sm:grid-cols-3 gap-5">
-      ${[['alumnos','🎙️','Estudiante','Entra con su animalito, escucha la palabra, la graba con un botón grande y gana estrellas.'],['aula','📊','Docente','TEF, PCC, mapa de calor, diagnóstico por fonema, evolución, alertas y reportes.'],['familia','👪','Familia','Consentimiento informado antes de grabar y guía para practicar en casa.']].map(c=>`
+      ${[['alumnos','🎙️','Estudiante','Entra con su animalito, escucha la palabra, la graba con un botón grande y gana estrellas.'],['aula','📊','Docente','TEF, PCC, mapa de calor, diagnóstico por fonema, evolución, alertas y reportes.'],['familia','👪','Familia','Entra con su código y ve solo a su hijo o hija: sonidos que domina, actividades para casa y mensajes de la docente.']].map(c=>`
       <a href="#${c[0]}" class="${card} p-6 flex flex-col gap-2 hover:-translate-y-1 transition-transform"><span class="w-14 h-14 rounded-full bg-surface-container grid place-items-center text-3xl">${c[1]}</span><h2 class="font-child text-title-child">${c[2]}</h2><p class="text-on-surface-variant">${c[3]}</p></a>`).join('')}
     </div></div></main>${footer()}`}
 
@@ -983,33 +989,191 @@ ACT.buy=el=>{const s=stu(S.ui.student),a=acc(el.dataset.id);if(s.stars<a.cost)re
 ACT.saveAva=()=>{save();sfx('win');toast('¡Avatar guardado!')};
 
 /* =========================================================
-   FAMILIA
+   FAMILIAS — portal con ingreso propio. Cada familia ve solo a su hijo o hija.
    ========================================================= */
-let famChild='s6';
-function vFamilia(){const s=stu(famChild)||S.students[0];famChild=s.id;const c=s.consent;
-  $('#app').innerHTML=`<main class="sky min-h-screen"><div class="max-w-6xl mx-auto gut py-8 flex flex-col gap-6">
+const GUARD={Mateo:['Carmen Quispe','Madre'],Camila:['Jorge Flores','Padre'],Thiago:['Milagros Salazar','Madre'],Luciana:['Rocío Ramos','Madre'],Sebastián:['Luis Morales','Padre'],Diego:['Patricia Cárdenas','Madre'],Valentina:['Andrea Vega','Madre'],Adriana:['Elena Huamán','Madre'],Joaquín:['Raúl Mendoza','Padre']};
+const famCode=s=>'FAM-'+s.code.replace(/^EST-/,'');
+const FAMV=['familia','fprogreso','fcasa','fmensajes','fpermiso'];
+const famStu=()=>S.fam?stu(S.fam.student):null;
+function guardianOf(s){if(s.consent&&!/^Apoderado de /.test(s.consent.parent))return {name:s.consent.parent,rel:s.consent.rel};const g=GUARD[s.first];return g?{name:g[0],rel:g[1]}:{name:'Familia de '+s.first,rel:'Apoderado/a'}}
+const himHer=s=>/a$/.test(s.first)?'su hija':'su hijo';
+const PLAIN={rr:'la RR fuerte (perro)',r:'la R suave (pera)',s:'la S',l:'la L',f:'la F',x:'la J',ch:'la CH',k:'la K / C',g:'la G',t:'la T',d:'la D',p:'la P',b:'la B',m:'la M',n:'la N','ñ':'la Ñ',y:'la Y / LL'};
+const plainPh=p=>PLAIN[p]||('/'+p+'/');
+function famSounds(s){const mine=periodAtts(S.attempts.filter(a=>a.student===s.id&&a.synced),60);const c={};
+  mine.forEach(a=>a.results.forEach(r=>{if(VOW.has(r.p))return;c[r.p]=c[r.p]||[0,0];c[r.p][1]++;if(r.status==='ERR')c[r.p][0]++}));
+  return Object.keys(c).filter(p=>c[p][1]>=2).map(p=>{const v=c[p][0]/c[p][1]*100;return {p,v,ok:100-v,st:v>30?'rojo':v>=10?'ambar':'verde'}}).sort((a,b)=>b.v-a.v)}
+const FST={rojo:{l:'Necesita práctica',pill:'bg-red-100 text-red-700',bar:'bg-red-500'},ambar:{l:'Mejorando',pill:'bg-amber-100 text-amber-800',bar:'bg-amber-500'},verde:{l:'Lo domina',pill:'bg-emerald-100 text-emerald-700',bar:'bg-emerald-500'}};
+const HOME_ACT={
+  rr:[['Juego del motor 🏍️','Hagan juntos el ruido de una moto: rrrrr. Luego digan: perro, carro, ratón.',5],['Trabalenguas corto 🐭','Lean despacio: «Erre con erre, cigarro». Celebren cada intento.',5]],
+  r:[['Palabras con R suave 🍐','Digan juntos y despacio: pera, loro, toro, aro.',5],['La lengua bailarina 👅','Frente al espejo, toquen el paladar con la punta de la lengua: ta-ra, ta-ra.',3]],
+  s:[['La serpiente sssss 🐍','Imiten a una serpiente y digan: sol, sapo, sopa, oso.',3],['Veo, veo con S 👀','Busquen en casa cosas que empiecen con S: silla, sal, sábana.',10]],
+  l:[['Lengua arriba 🎈','Suban la lengua y canten: la-le-li-lo-lu. Después: luna, sol, pelota.',5]],
+  f:[['Soplar la vela 🕯️','Muerdan suave el labio de abajo y soplen: fff. Digan: foca, fuego, café.',3]],
+  x:[['Risa de gigante 😆','Digan «ja, je, ji, jo, ju» como un gigante. Luego: jirafa, ajo, reloj.',3]],
+  k:[['Gárgaras secas 🥤','Hagan «ka, ke, ki, ko, ku» con la parte de atrás de la lengua. Luego: casa, queso.',3]],
+  ch:[['El tren chu-chu 🚂','Imiten un tren: chu-chu. Luego digan: chancho, leche, ocho.',3]],
+  '*':[['Cuento en voz alta 📖','Lean un cuento corto y pidan que repita las palabras más divertidas.',10],['Palmas y sílabas 👏','Den una palmada por cada sílaba: pe-lo-ta, ma-ri-po-sa.',5]]};
+function famActivities(s){const weak=famSounds(s).filter(x=>x.st!=='verde').map(x=>x.p);const out=[];
+  weak.forEach(p=>(HOME_ACT[p]||[]).forEach(a=>out.length<4&&out.push({k:p+'|'+a[0],ph:p,t:a[0],d:a[1],m:a[2]})));
+  HOME_ACT['*'].forEach(a=>out.length<4&&out.push({k:'*|'+a[0],ph:null,t:a[0],d:a[1],m:a[2]}));return out}
+function famMsgs(s){return (S.msgs||[]).filter(m=>m.student===s.id).sort((a,b)=>a.date<b.date?-1:1)}
+function seedMsgs(){const out=[];const now=Date.now();
+  S.students.forEach(s=>{if(!s.consent)return;const w=famSounds(s).filter(x=>x.st!=='verde').slice(0,1)[0];
+    const words=w?(SEED_TASKS.filter(t=>t[2]===w.p).map(t=>t[0]).slice(0,3).join(', ')):'';
+    out.push({id:uid('m'),student:s.id,from:'docente',text:w?`Hola, ${s.first} viene practicando muy bien en el aula. Esta semana estamos reforzando ${plainPh(w.p)}. Les recomiendo practicar en casa las palabras: ${words}.`:`Hola, ${s.first} pronuncia muy bien todos los sonidos que trabajamos. ¡Sigan leyendo juntos en casa!`,date:new Date(now-2*864e5).toISOString(),read:false})});
+  return out}
+function famInit(){if(!S.msgs)S.msgs=seedMsgs();if(!S.famDone)S.famDone={};if(S.famFails==null)S.famFails=0;S.students.forEach(s=>{if(s.consent&&/^Apoderado de /.test(s.consent.parent)){const g=GUARD[s.first];if(g){s.consent.parent=g[0];s.consent.rel=g[1]}}})}
+
+/* ---------- shell de familias ---------- */
+function famShell(active,inner){const s=famStu();const g=guardianOf(s);const unread=famMsgs(s).filter(m=>m.from==='docente'&&!m.read).length;
+  const tab=(k,label,icon)=>`<a href="#${k}" class="flex items-center gap-1.5 px-4 py-1.5 rounded-full whitespace-nowrap font-pro text-label-md ${active===k?'bg-primary text-white shadow-[0_3px_0_0_#004689]':'text-on-surface-variant hover:bg-surface-container-high'}">${ic(icon,'text-[18px]')}${label}${k==='fmensajes'&&unread?` <span class="w-5 h-5 rounded-full bg-secondary-container text-on-secondary-fixed grid place-items-center text-[11px] font-bold">${unread}</span>`:''}</a>`;
+  $('#app').innerHTML=`<header class="sticky z-50 bg-surface/90 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]" style="top:env(safe-area-inset-top,0px)">
+    <div class="max-w-6xl mx-auto gut py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="#familia" class="flex items-center gap-2"><img src="${IMG.logo}" alt="FonoKIDS AI" class="h-8 w-auto"><span class="px-3 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-pro text-label-sm uppercase tracking-wider">Familias</span></a>
+      <nav class="flex items-center gap-1 bg-surface-container p-1 rounded-full overflow-x-auto noscroll max-w-full order-3 lg:order-none w-full lg:w-auto">${tab('familia','Inicio','home')}${tab('fprogreso','Progreso','trending_up')}${tab('fcasa','En casa','cottage')}${tab('fmensajes','Mensajes','chat')}${tab('fpermiso','Autorización','verified_user')}</nav>
+      <div class="flex items-center gap-2"><div class="text-right leading-tight hidden sm:block"><b class="block font-pro text-[14px]">${esc(g.name)}</b><span class="text-[12px] text-on-surface-variant">${esc(g.rel)} de ${esc(s.first)}</span></div>
+        <button data-act="famOut" class="px-4 py-1.5 rounded-full bg-surface-container-high font-pro text-label-md shadow-[0_2px_0_0_#c0c6d6]">Salir</button></div>
+    </div></header>
+    <main class="sky min-h-screen"><div class="max-w-6xl mx-auto gut pt-6 pb-12 flex flex-col gap-6">${inner}
+      <p class="self-center flex items-center gap-1.5 text-[13px] text-on-surface-variant">${ic('lock','text-[16px] text-tertiary')} Solo usted puede ver el progreso de ${esc(s.first)}. Los demás estudiantes del aula no aparecen aquí.</p></div></main>${footer()}`}
+ACT.famOut=()=>{S.fam=null;save();toast('Sesión de familia cerrada');go('familia')};
+
+/* ---------- ingreso de familias ---------- */
+function vFamIngreso(){
+  $('#app').innerHTML=`<main class="sky min-h-screen"><div class="max-w-5xl mx-auto gut py-8 flex flex-col gap-6">
     <div class="flex items-center justify-between flex-wrap gap-3"><a href="#inicio"><img src="${IMG.logo}" alt="FonoKIDS AI" class="h-9"></a><a href="#inicio" class="font-pro text-label-md text-primary">← Inicio</a></div>
-    <section class="bg-white rounded-xl p-6 sm:p-8 shadow-[0_8px_24px_-6px_rgba(0,91,175,0.12)]"><span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary-fixed text-primary font-pro text-label-md uppercase">${ic('family_restroom','text-[16px]')} Familias</span><h1 class="font-child text-display-child mt-3">Autorización y práctica en casa</h1><p class="text-on-surface-variant">Antes de grabar la voz de su hijo o hija necesitamos su consentimiento informado. Puede retirarlo cuando quiera.</p></section>
-    <div class="grid lg:grid-cols-2 gap-6">
-      <section class="${card} p-6 flex flex-col gap-4"><div class="flex flex-wrap justify-between gap-3 items-end"><div><h2 class="font-pro text-headline-md mt-1">Consentimiento informado</h2></div>
-        <label class="flex flex-col gap-1 text-[13px] font-semibold text-on-surface-variant">Mi hijo o hija<select id="famSel" class="h-10 px-3 rounded-[12px] border border-outline-variant bg-white text-on-surface">${S.students.map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(fullName(x))} · ${esc(S.classrooms.find(k=>k.id===x.classroom)?.name)}</option>`).join('')}</select></label></div>
-        ${c?`<span class="self-start px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[13px]">✓ Autorización vigente</span><p>Otorgada por <b>${esc(c.parent)}</b> (${esc(c.rel)}) el ${dstr(c.date)}.</p><p class="text-on-surface-variant">${esc(s.first)} ya puede grabar su voz. Si retira la autorización, las grabaciones se detienen de inmediato.</p><button data-act="revoke" class="self-start px-4 py-2 rounded-[12px] border border-red-200 text-red-700 font-semibold">Retirar autorización</button>`
-        :`<form id="consentForm" class="flex flex-col gap-3" novalidate><span class="self-start px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-[13px]">Pendiente: ${esc(s.first)} todavía no puede grabar</span>
-          <div class="rounded-2xl bg-surface-container-low p-4 text-[14px] leading-relaxed max-h-56 overflow-auto"><b>¿Qué hace FonoKIDS?</b> En juegos de 5 a 10 minutos, ${esc(s.first)} dice palabras en voz alta y el sistema analiza cada sonido para que su docente sepa qué fonemas reforzar.<br><br><b>¿Qué datos se usan?</b> La grabación de voz y el resultado por sonido. El nombre no viaja con la grabación: se usa un código (${esc(s.code)}).<br><br><b>¿Cómo se protegen?</b> El audio viaja cifrado y se guarda anonimizado, según la Ley N.° 29733. Solo la docente y la especialista de la I.E. ven los resultados.<br><br><b>Sus derechos.</b> Puede pedir ver, corregir o borrar los datos, y retirar este consentimiento sin que cambie la atención de su hijo en el aula.</div>
-          <div class="grid sm:grid-cols-2 gap-3"><label class="flex flex-col gap-1 text-[13px] font-semibold text-on-surface-variant">Nombre completo del padre, madre o apoderado<input id="cfName" class="h-10 px-3 rounded-[12px] border border-outline-variant text-on-surface"></label><label class="flex flex-col gap-1 text-[13px] font-semibold text-on-surface-variant">Parentesco<select id="cfRel" class="h-10 px-3 rounded-[12px] border border-outline-variant bg-white text-on-surface"><option>Madre</option><option>Padre</option><option>Apoderado/a</option></select></label></div>
-          ${['Entiendo para qué se graba la voz de mi hijo o hija y cómo se usará.','Autorizo que las grabaciones se procesen de forma cifrada y anonimizada.','Sé que puedo retirar esta autorización en cualquier momento.'].map((t,i)=>`<label class="flex gap-2 items-start text-[14px]"><input type="checkbox" id="cf${i}" class="mt-1 w-4 h-4 accent-[#005baf]"> ${t}</label>`).join('')}
-          <p id="cfErr" class="text-red-700 font-semibold text-[13px]" hidden></p><button type="submit" class="self-start px-5 py-2.5 rounded-[12px] bg-primary text-white font-semibold">Doy mi consentimiento</button></form>`}
+    <div class="grid md:grid-cols-2 gap-6 items-stretch">
+      <section class="relative overflow-hidden rounded-xl bg-gradient-to-br from-primary via-primary-container to-tertiary-container p-6 sm:p-8 text-white flex flex-col gap-4 justify-center">
+        <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-white/10 blur-2xl"></div>
+        <span class="relative inline-flex w-fit items-center gap-1 px-3 py-1 rounded-full bg-white/20 font-pro text-label-md uppercase">${ic('family_restroom','text-[16px]')} Familias</span>
+        <h1 class="relative font-child text-display-child">Acompañe a su hijo o hija desde casa</h1>
+        <p class="relative font-child text-body-child text-primary-fixed">Vea qué sonidos ya domina, cuáles está practicando y reciba ideas sencillas para jugar en casa.</p>
+        <div class="relative flex items-center gap-3 rounded-2xl bg-white/15 p-3"><span class="text-3xl">🔒</span><p class="text-[14px]">Cada familia entra con su propio código y solo ve la información de su hijo o hija.</p></div>
       </section>
-      <section class="${card} p-6 flex flex-col gap-4"><div><h2 class="font-pro text-headline-md mt-1">Practicar en casa con la llamita</h2></div>
-        ${['Busquen un lugar tranquilo, sin televisión ni música.','Dejen que '+esc(s.first)+' toque el botón grande y diga la palabra. No hace falta que usted corrija.','Si la llamita muestra cómo poner la lengua o los labios, imítenla juntos frente a un espejo.','Celebre el esfuerzo, no solo el acierto. Diez minutos al día bastan.'].map((t,i)=>`<div class="flex gap-3 items-start"><span class="w-8 h-8 rounded-full bg-secondary-fixed grid place-items-center font-child font-black shrink-0">${i+1}</span><p class="pt-1">${t}</p></div>`).join('')}
-        <p class="rounded-2xl bg-surface-container-low p-3 text-[14px] text-on-surface-variant">En casa la sesión tiene 3 palabras y aparece como "práctica en casa" en el panel docente.</p>
-        <button data-act="homeStart" ${c?'':'disabled'} class="${kb.sun} self-start">${ic('home')} Empezar práctica en casa</button>${c?'':'<p class="text-[13px] text-on-surface-variant">Primero registre su autorización.</p>'}</section>
+      <section class="${card} p-6 sm:p-8 flex flex-col gap-5">
+        <div><h2 class="font-pro text-headline-md">Ingreso de padres y apoderados</h2><p class="text-on-surface-variant">Use el código que le entregó la docente.</p></div>
+        <form id="famLogin" class="flex flex-col gap-4" novalidate>
+          <label class="flex flex-col gap-1.5 text-[13px] font-semibold text-on-surface-variant">Código de familia<input id="flCode" autocomplete="username" placeholder="FAM-6053-001" class="h-11 px-3 rounded-[12px] border border-outline-variant text-[15px] text-on-surface uppercase font-mono"></label>
+          <label class="flex flex-col gap-1.5 text-[13px] font-semibold text-on-surface-variant">PIN de 4 dígitos<input id="flPin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" class="h-11 px-3 rounded-[12px] border border-outline-variant text-[15px] text-on-surface"></label>
+          <p id="flErr" class="text-red-700 text-[13px] font-semibold" hidden></p>
+          <button type="submit" class="${kb.blue} w-full">Ingresar ${ic('arrow_forward')}</button></form>
+        <div class="rounded-[12px] bg-surface-container-low p-3 text-[13px] text-on-surface-variant flex flex-col gap-2"><span>Cuenta de demostración (mamá de Mateo): <b class="font-mono">FAM-6053-001</b> / <b class="font-mono">2026</b>. Todos los códigos de ejemplo usan el PIN 2026.</span>
+          <button data-act="famDemo" class="self-start text-primary font-semibold">Entrar con la cuenta de demostración →</button></div>
+      </section>
     </div></div></main>${footer()}`;
-  $('#famSel').onchange=e=>{famChild=e.target.value;vFamilia()};
+  setTimeout(()=>{const c=$('#flCode');c&&c.focus()},50);
+  $('#famLogin').onsubmit=async e=>{e.preventDefault();const err=$('#flErr');const code=$('#flCode').value.trim().toUpperCase(),pin=$('#flPin').value.trim();
+    if(S.famFails>=5){err.textContent='Demasiados intentos fallidos. Pida a la docente que restablezca su acceso.';err.hidden=false;return}
+    if(!code||!pin){err.textContent='Escriba su código de familia y su PIN.';err.hidden=false;return}
+    const s=S.students.find(x=>famCode(x)===code);const h=await hashPass(pin);
+    if(s&&!s.pinHash)s.pinHash=await hashPass('2026');
+    if(s&&h===s.pinHash){famEnter(s)}else{S.famFails++;save();err.textContent='Código o PIN incorrectos. Intentos restantes: '+Math.max(0,5-S.famFails)+'.';err.hidden=false}}}
+function famEnter(s){S.famFails=0;S.fam={student:s.id,since:new Date().toISOString()};save();toast('Bienvenida, familia de '+s.first);go(s.consent?'familia':'fpermiso')}
+ACT.famDemo=async()=>{const s=S.students.find(x=>famCode(x)==='FAM-6053-001')||S.students[0];if(!s.pinHash)s.pinHash=await hashPass('2026');famEnter(s)};
+
+/* ---------- INICIO ---------- */
+function vFamilia(){if(!famStu()){vFamIngreso();return}const s=famStu();const cl=S.classrooms.find(c=>c.id===s.classroom);
+  const all=S.attempts.filter(a=>a.student===s.id&&a.synced);const last=all.slice().sort((a,b)=>a.date<b.date?1:-1)[0];
+  const week=new Set(periodAtts(all,7).map(a=>a.date.slice(0,10))).size;const snd=famSounds(s);const good=snd.filter(x=>x.st==='verde').length;const weak=snd.filter(x=>x.st!=='verde');
+  const m=metrics(periodAtts(all,30)),mp=metrics(periodAtts(all,30,30));const up=m.pcc!=null&&mp.pcc!=null?m.pcc-mp.pcc:null;
+  const mood=!s.consent?['bg-amber-100 text-amber-800','Falta su autorización para que '+s.first+' pueda grabar su voz.']:!weak.length&&snd.length?['bg-emerald-100 text-emerald-700','¡'+s.first+' pronuncia muy bien todos sus sonidos! 🌟']:up!=null&&up>=1?['bg-emerald-100 text-emerald-700','¡'+s.first+' está mejorando este mes! 🌟']:['bg-primary-fixed text-primary',s.first+' está practicando. ¡Su apoyo en casa ayuda mucho! 💪'];
+  const msg=famMsgs(s).filter(x=>x.from==='docente').slice(-1)[0];const lastErr=last&&last.results.find(r=>r.status==='ERR');
+  const stat=(e,v,l,cls='')=>`<div class="${card} p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4"><span class="w-12 h-12 rounded-full bg-surface-container grid place-items-center text-2xl shrink-0">${e}</span><div class="min-w-0"><b class="block font-child text-title-child num ${cls}">${v}</b><span class="text-[14px] text-on-surface-variant">${l}</span></div></div>`;
+  famShell('familia',`
+    <section class="${card} p-6 flex flex-col sm:flex-row sm:items-center gap-5">${ava(s,'w-24 h-24','text-6xl')}
+      <div class="flex-1 min-w-0"><h1 class="font-child text-display-child leading-tight">${esc(fullName(s))}</h1><p class="text-on-surface-variant">${esc(cl?cl.name:'')} · ${esc(S.school)}</p>
+        <span class="inline-flex mt-2 px-3 py-1 rounded-full font-bold text-[14px] ${mood[0]}">${mood[1]}</span></div>
+      ${s.consent?`<button data-act="homeStart" class="${kb.sun}">${ic('home')} Practicar en casa</button>`:`<a href="#fpermiso" class="${kb.sun}">Dar autorización</a>`}</section>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      ${stat('🔥',week+' de 5','días practicando esta semana')}${stat('⭐',s.stars,'estrellas ganadas')}${stat('✅',good,'sonidos que ya domina','text-tertiary')}${stat('🎯',weak.length,'sonidos por practicar','text-amber-700')}</div>
+    <div class="grid lg:grid-cols-2 gap-6">
+      <section class="${card} p-6 flex flex-col gap-4"><div class="flex items-center justify-between gap-3"><h2 class="font-pro text-headline-md">Sus sonidos</h2><a href="#fprogreso" class="text-primary font-semibold text-[14px]">Ver progreso →</a></div>
+        ${snd.length?snd.slice(0,6).map(x=>`<div class="flex flex-col gap-1"><div class="flex justify-between items-center gap-2"><b class="font-child text-[17px]">${esc(plainPh(x.p))}</b><span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold ${FST[x.st].pill}">${FST[x.st].l}</span></div><div class="h-2.5 rounded-full bg-surface-container overflow-hidden"><div class="h-full rounded-full ${FST[x.st].bar}" style="width:${Math.round(x.ok)}%"></div></div></div>`).join(''):`<p class="text-on-surface-variant">Aún no hay prácticas registradas. Cuando ${esc(s.first)} juegue en el aula verá aquí su avance.</p>`}</section>
+      <div class="flex flex-col gap-6">
+        <section class="${card} p-6 flex flex-col gap-3"><h2 class="font-pro text-headline-md">Última práctica</h2>
+          ${last?`<div class="flex items-center gap-4"><span class="text-5xl">${esc((S.tasks.find(t=>t.id===last.task)||{}).emoji||'🗣️')}</span><div class="flex-1 min-w-0"><b class="block font-child text-title-child tracking-wide">${esc(last.word.toUpperCase())}</b><span class="text-[14px] text-on-surface-variant">${dstr(last.date)}, ${tstr(last.date)} · ${last.context==='casa'?'en casa':'en el aula'}</span></div>
+            <button data-act="sayWord" data-w="${esc(last.word)}" class="w-12 h-12 rounded-full bg-primary text-white grid place-items-center shrink-0" title="Escuchar la palabra" aria-label="Escuchar la palabra">${ic('volume_up','fill')}</button></div>
+            <p class="rounded-2xl p-3 text-[14px] ${lastErr?'bg-amber-50 text-amber-900':'bg-emerald-50 text-emerald-700'}">${lastErr?`✨ Está aprendiendo ${esc(plainPh(lastErr.p))}. ${esc(TIPS[ART[lastErr.p]]||'')}`:'🎉 ¡Dijo toda la palabra correctamente!'}</p>`:'<p class="text-on-surface-variant">Todavía no hay prácticas.</p>'}</section>
+        <section class="${card} p-6 flex flex-col gap-3"><div class="flex items-center justify-between gap-3"><h2 class="font-pro text-headline-md">Mensaje de la docente</h2><a href="#fmensajes" class="text-primary font-semibold text-[14px]">Responder →</a></div>
+          ${msg?`<div class="flex gap-3 items-start"><span class="w-10 h-10 rounded-full bg-navy text-white grid place-items-center shrink-0">${ic('school','text-[20px]')}</span><div class="min-w-0"><b class="block text-[14px]">${esc(S.teacher.name)}</b><p class="text-[15px]">${esc(msg.text)}</p><span class="text-[12px] text-on-surface-variant">${dstr(msg.date)}</span></div></div>`:'<p class="text-on-surface-variant">Sin mensajes por ahora.</p>'}</section>
+      </div></div>`)}
+
+/* ---------- PROGRESO ---------- */
+function vFamProgreso(){const s=famStu();const all=S.attempts.filter(a=>a.student===s.id&&a.synced);const byM={};
+  all.forEach(x=>{const d=new Date(x.date);const k=d.getFullYear()+'-'+String(d.getMonth()).padStart(2,'0');(byM[k]=byM[k]||[]).push(x)});const keys=Object.keys(byM).sort();
+  const ser=keys.map(k=>metrics(byM[k]).pcc);const labels=keys.map(k=>MONTHS[+k.split('-')[1]]);const snd=famSounds(s);
+  const W=worldsFor(s);const done=W.filter(w=>w.done);const st=streak(s);const owned=s.owned.map(acc).filter(Boolean);
+  const badges=[...done.map(w=>[w.e,'Completó '+w.n]),...(st>=2?[['🔥','Racha de '+st+' días']]:[]),...owned.map(a=>[a.e,a.n])];
+  famShell('fprogreso',`
+    <div><h1 class="font-child text-display-child">Progreso de ${esc(s.first)}</h1><p class="text-on-surface-variant">Explicado en palabras sencillas. La docente ve el detalle técnico.</p></div>
+    <section class="${card} p-6 flex flex-col gap-2"><h2 class="font-pro text-headline-md">Sonidos bien dichos, mes a mes</h2><p class="text-[14px] text-on-surface-variant">Porcentaje de consonantes que ${esc(s.first)} pronunció correctamente. Si la línea sube, va mejorando.</p>
+      ${ser.length?`<div class="w-full max-w-3xl self-center">${lineChart([{c:'#008735',v:ser}],labels)}</div>`:'<p class="text-on-surface-variant">Sin datos todavía.</p>'}
+      ${ser.length>1?`<p class="text-[14px] font-semibold ${ser[ser.length-1]>=ser[0]?'text-tertiary':'text-amber-700'}">${ser[ser.length-1]>=ser[0]?'📈 Subió de '+Math.round(ser[0])+'% a '+Math.round(ser[ser.length-1])+'% desde '+labels[0]+'.':'Este mes bajó un poco. Es normal cuando empieza sonidos nuevos.'}</p>`:''}</section>
+    <div class="grid lg:grid-cols-2 gap-6">
+      <section class="${card} p-6 flex flex-col gap-4"><h2 class="font-pro text-headline-md">Todos sus sonidos</h2>
+        <div class="flex flex-wrap gap-3 text-[13px]">${['verde','ambar','rojo'].map(k=>`<span class="px-2.5 py-0.5 rounded-full font-bold ${FST[k].pill}">${FST[k].l}</span>`).join('')}</div>
+        ${snd.map(x=>`<div class="flex items-center gap-3"><b class="w-36 font-child text-[16px] shrink-0">${esc(plainPh(x.p))}</b><div class="flex-1 h-3 rounded-full bg-surface-container overflow-hidden"><div class="h-full rounded-full ${FST[x.st].bar}" style="width:${Math.round(x.ok)}%"></div></div><span class="w-12 text-right num text-[14px] font-semibold">${Math.round(x.ok)}%</span></div>`).join('')||'<p class="text-on-surface-variant">Sin datos.</p>'}</section>
+      <section class="${card} p-6 flex flex-col gap-4"><h2 class="font-pro text-headline-md">Logros</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">${badges.map(b=>`<div class="rounded-2xl bg-secondary-fixed/60 p-3 flex flex-col items-center text-center gap-1"><span class="text-3xl">${b[0]}</span><span class="text-[13px] font-semibold">${esc(b[1])}</span></div>`).join('')||'<p class="text-on-surface-variant">Aún sin logros.</p>'}</div>
+        <p class="text-[14px] text-on-surface-variant">Mundos completados: <b>${done.length} de ${W.length}</b> en «Mi Aventura de Sonidos».</p></section>
+    </div>
+    <div class="flex flex-wrap gap-3 justify-center"><button data-act="famPdf" class="${kb.soft}">${ic('download')} Descargar reporte mensual (PDF)</button></div>`)}
+ACT.famPdf=async()=>{if(!window.jspdf){toast('No cargó la librería de PDF. Revisa la conexión.');return}const s=famStu();const g=guardianOf(s);const cl=S.classrooms.find(c=>c.id===s.classroom);const snd=famSounds(s);
+  const m=metrics(periodAtts(S.attempts.filter(a=>a.student===s.id&&a.synced),30));const doc=new jspdf.jsPDF();
+  doc.setFontSize(18);doc.text('FonoKIDS AI · Reporte para la familia',14,18);doc.setFontSize(11);doc.text(fullName(s)+' · '+(cl?cl.name:'')+' · '+S.school,14,27);doc.text('Preparado para: '+g.name+' · '+dstr(new Date()),14,34);
+  doc.text('Sonidos bien dichos este mes: '+(m.pcc==null?'—':Math.round(m.pcc)+'%')+'    Estrellas: '+s.stars,14,44);
+  if(doc.autoTable&&snd.length){doc.autoTable({startY:50,head:[['Sonido','Bien dicho','Estado']],body:snd.map(x=>[plainPh(x.p),Math.round(x.ok)+'%',FST[x.st].l]),styles:{fontSize:10},headStyles:{fillColor:[0,136,53]}})}
+  const y=(doc.lastAutoTable?doc.lastAutoTable.finalY:50)+10;doc.text('Actividades sugeridas para casa:',14,y);famActivities(s).forEach((a,i)=>doc.text('• '+a.t.replace(/[^\x00-\xFF]/g,'').trim()+': '+a.d.replace(/[^\x00-\xFF]/g,''),16,y+8+i*7,{maxWidth:180}));
+  doc.setFontSize(8);doc.text('Información confidencial de uso exclusivo de la familia. Ley N.° 29733.',14,285);await offerFile('FonoKIDS_'+s.first+'_reporte.pdf',doc.output('blob'))};
+
+/* ---------- EN CASA ---------- */
+function vFamCasa(){const s=famStu();const acts=famActivities(s);const done=S.famDone[s.id]||{};const today=new Date().toISOString().slice(0,10);
+  famShell('fcasa',`
+    <div><h1 class="font-child text-display-child">Practicar en casa</h1><p class="text-on-surface-variant">5 a 10 minutos al día son suficientes. Elegimos estas actividades según los sonidos que ${esc(s.first)} está aprendiendo.</p></div>
+    <div class="grid sm:grid-cols-2 gap-5">${acts.map(a=>{const ok=done[a.k]===today;return `<section class="${card} p-6 flex flex-col gap-3 ${ok?'ring-4 ring-secondary-fixed/60':''}"><div class="flex justify-between items-start gap-3"><h2 class="font-child text-title-child">${esc(a.t)}</h2><span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-primary text-[12px] font-bold whitespace-nowrap">${a.m} min</span></div>
+      ${a.ph?`<span class="self-start px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[12px] font-bold">Para ${esc(plainPh(a.ph))}</span>`:''}<p class="text-[15px]">${esc(a.d)}</p>
+      <button data-act="famDone" data-k="${esc(a.k)}" class="mt-auto ${ok?kb.mint:kb.soft} self-start">${ok?ic('check')+' ¡Hecha hoy!':'Marcar como hecha ✓'}</button></section>`}).join('')}</div>
+    <section class="${card} p-6 grid md:grid-cols-[1.4fr_1fr] gap-6 items-center"><div class="flex flex-col gap-3"><h2 class="font-pro text-headline-md">Jugar con la llamita en casa</h2>
+      ${['Busquen un lugar tranquilo, sin televisión ni música.','Deje que '+esc(s.first)+' toque el botón grande y diga la palabra. No hace falta que usted corrija.','Si el video muestra cómo poner la lengua o los labios, imítenlo juntos frente a un espejo.','Celebre el esfuerzo, no solo el acierto.'].map((t,i)=>`<div class="flex gap-3 items-start"><span class="w-8 h-8 rounded-full bg-secondary-fixed grid place-items-center font-child font-black shrink-0">${i+1}</span><p class="pt-1">${t}</p></div>`).join('')}
+      <p class="text-[13px] text-on-surface-variant">En casa la sesión tiene 3 palabras y aparece como «práctica en casa» en el panel docente.</p></div>
+      <div class="flex flex-col items-center gap-3"><img src="${IMG.llama}" alt="" class="w-40 h-40 rounded-full">${s.consent?`<button data-act="homeStart" class="${kb.sun}">${ic('home')} Empezar práctica</button>`:`<a href="#fpermiso" class="${kb.soft}">Primero dé su autorización</a>`}</div></section>`)}
+ACT.famDone=el=>{const s=famStu();const d=S.famDone[s.id]=S.famDone[s.id]||{};const today=new Date().toISOString().slice(0,10);d[el.dataset.k]=d[el.dataset.k]===today?null:today;save();sfx('tap');if(d[el.dataset.k])toast('¡Bien hecho! Actividad registrada');vFamCasa()};
+ACT.homeStart=()=>{const s=famStu();if(!s||!s.consent)return;S.ui.student=s.id;S.ui.home=true;save();P=null;go('mapa')};
+
+/* ---------- MENSAJES ---------- */
+function msgBubble(m,viewer){const mine=m.from===viewer;return `<div class="flex ${mine?'justify-end':'justify-start'}"><div class="max-w-xl rounded-[18px] px-4 py-3 ${mine?'bg-primary text-white':'bg-surface-container-low'}"><b class="block text-[12px] ${mine?'text-primary-fixed':'text-on-surface-variant'}">${m.from==='docente'?esc(S.teacher.name):'Familia'} · ${dstr(m.date)}, ${tstr(m.date)}</b><p class="text-[15px]">${esc(m.text)}</p></div></div>`}
+function vFamMensajes(){const s=famStu();famMsgs(s).forEach(m=>{if(m.from==='docente')m.read=true});save();const list=famMsgs(s);
+  famShell('fmensajes',`
+    <div><h1 class="font-child text-display-child">Mensajes</h1><p class="text-on-surface-variant">Conversación privada entre usted y ${esc(S.teacher.name)} sobre ${esc(s.first)}.</p></div>
+    <section class="${card} p-6 flex flex-col gap-3">${list.map(m=>msgBubble(m,'familia')).join('')||'<p class="text-on-surface-variant">Todavía no hay mensajes.</p>'}
+      <form id="famMsg" class="flex flex-col sm:flex-row gap-3 pt-3 border-t border-surface-container" novalidate><input id="fmTxt" placeholder="Escriba su mensaje a la docente…" class="flex-1 h-12 px-4 rounded-full border border-outline-variant text-[15px] text-on-surface"><button type="submit" class="${kb.blue}">${ic('send')} Enviar</button></form></section>`);
+  $('#famMsg').onsubmit=e=>{e.preventDefault();const t=$('#fmTxt').value.trim();if(!t)return;S.msgs.push({id:uid('m'),student:s.id,from:'familia',text:t.slice(0,600),date:new Date().toISOString(),read:false});save();toast('Mensaje enviado a la docente');vFamMensajes()}}
+
+/* ---------- AUTORIZACIÓN ---------- */
+function vFamPermiso(){const s=famStu();const c=s.consent;const g=guardianOf(s);
+  famShell('fpermiso',`
+    <div><h1 class="font-child text-display-child">Autorización</h1><p class="text-on-surface-variant">Antes de grabar la voz de ${esc(himHer(s))} necesitamos su consentimiento informado. Puede retirarlo cuando quiera.</p></div>
+    <section class="${card} p-6 flex flex-col gap-4 max-w-3xl">
+      ${c?`<span class="self-start px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[13px]">✓ Autorización vigente</span><p>Otorgada por <b>${esc(c.parent)}</b> (${esc(c.rel)}) el ${dstr(c.date)}.</p><p class="text-on-surface-variant">${esc(s.first)} ya puede grabar su voz. Si retira la autorización, las grabaciones se detienen de inmediato.</p><button data-act="revoke" class="self-start px-4 py-2 rounded-[12px] border border-red-200 text-red-700 font-semibold">Retirar autorización</button>`
+      :`<form id="consentForm" class="flex flex-col gap-3" novalidate><span class="self-start px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-[13px]">Pendiente: ${esc(s.first)} todavía no puede grabar</span>
+        <div class="rounded-2xl bg-surface-container-low p-4 text-[14px] leading-relaxed max-h-56 overflow-auto"><b>¿Qué hace FonoKIDS?</b> En juegos de 5 a 10 minutos, ${esc(s.first)} dice palabras en voz alta y el sistema analiza cada sonido para que su docente sepa qué fonemas reforzar.<br><br><b>¿Qué datos se usan?</b> La grabación de voz y el resultado por sonido. El nombre no viaja con la grabación: se usa un código (${esc(s.code)}).<br><br><b>¿Cómo se protegen?</b> El audio viaja cifrado y se guarda anonimizado, según la Ley N.° 29733. Solo la docente, la especialista de la I.E. y usted ven los resultados de ${esc(s.first)}.<br><br><b>Sus derechos.</b> Puede pedir ver, corregir o borrar los datos, y retirar este consentimiento sin que cambie la atención de ${esc(himHer(s))} en el aula.</div>
+        <div class="grid sm:grid-cols-2 gap-3"><label class="flex flex-col gap-1 text-[13px] font-semibold text-on-surface-variant">Nombre completo del padre, madre o apoderado<input id="cfName" value="${esc(/^Familia de /.test(g.name)?'':g.name)}" class="h-10 px-3 rounded-[12px] border border-outline-variant text-on-surface"></label><label class="flex flex-col gap-1 text-[13px] font-semibold text-on-surface-variant">Parentesco<select id="cfRel" class="h-10 px-3 rounded-[12px] border border-outline-variant bg-white text-on-surface">${['Madre','Padre','Apoderado/a'].map(r=>`<option ${r===g.rel?'selected':''}>${r}</option>`).join('')}</select></label></div>
+        ${['Entiendo para qué se graba la voz de mi hijo o hija y cómo se usará.','Autorizo que las grabaciones se procesen de forma cifrada y anonimizada.','Sé que puedo retirar esta autorización en cualquier momento.'].map((t,i)=>`<label class="flex gap-2 items-start text-[14px]"><input type="checkbox" id="cf${i}" class="mt-1 w-4 h-4 accent-[#005baf]"> ${t}</label>`).join('')}
+        <p id="cfErr" class="text-red-700 font-semibold text-[13px]" hidden></p><button type="submit" class="self-start px-5 py-2.5 rounded-[12px] bg-primary text-white font-semibold">Doy mi consentimiento</button></form>`}
+    </section>`);
   const f=$('#consentForm');if(f)f.onsubmit=e=>{e.preventDefault();const n=$('#cfName').value.trim(),err=$('#cfErr');if(n.length<5){err.textContent='Escriba su nombre completo.';err.hidden=false;return}
-    if(![0,1,2].every(i=>$('#cf'+i).checked)){err.textContent='Marque las tres casillas para continuar.';err.hidden=false;return}s.consent={parent:n,rel:$('#cfRel').value,date:new Date().toISOString()};save();toast('Autorización registrada para '+s.first);vFamilia()}}
-ACT.revoke=()=>{const s=stu(famChild);s.consent=null;save();toast('Autorización retirada. '+s.first+' ya no podrá grabar.');vFamilia()};
-ACT.homeStart=()=>{S.ui.student=famChild;S.ui.home=true;save();P=null;go('mapa')};
+    if(![0,1,2].every(i=>$('#cf'+i).checked)){err.textContent='Marque las tres casillas para continuar.';err.hidden=false;return}s.consent={parent:n,rel:$('#cfRel').value,date:new Date().toISOString()};save();toast('Autorización registrada para '+s.first);vFamPermiso()}}
+ACT.revoke=()=>{const s=famStu();if(!s)return;s.consent=null;save();toast('Autorización retirada. '+s.first+' ya no podrá grabar.');vFamPermiso()};
+
+/* ---------- docente → familia ---------- */
+ACT.famMsgT=el=>openFamMsg(el.dataset.id);
+function openFamMsg(id){const s=stu(id);famMsgs(s).forEach(m=>{if(m.from==='familia')m.read=true});save();
+  openModal(`<div class="bg-white rounded-[1.5rem] p-6 max-w-xl mx-auto mt-16 flex flex-col gap-4"><div class="flex justify-between items-start gap-3"><div><h2 class="text-[20px] font-semibold">Mensajes con la familia de ${esc(fullName(s))}</h2><p class="text-[13px] text-slate-500">${esc(guardianOf(s).name)} · código ${famCode(s)}</p></div><button data-act="close" class="w-10 h-10 rounded-full bg-slate-100 grid place-items-center shrink-0" aria-label="Cerrar">${ic('close')}</button></div>
+    <div class="flex flex-col gap-3 max-h-80 overflow-auto">${famMsgs(s).map(m=>msgBubble(m,'docente')).join('')||'<p class="text-slate-500">Sin mensajes todavía.</p>'}</div>
+    <form id="tMsg" class="flex flex-col gap-2" novalidate><textarea id="tmTxt" class="w-full min-h-[90px] p-3 rounded-lg border border-slate-300 text-[14px]" placeholder="Escriba un mensaje claro y sin términos técnicos…"></textarea><div class="flex gap-2"><button type="submit" class="${tbtnP}">${ic('send','text-[18px]')} Enviar a la familia</button><button type="button" data-act="close" class="${tbtn}">Cerrar</button></div></form></div>`);
+  $('#tMsg').onsubmit=e=>{e.preventDefault();const t=$('#tmTxt').value.trim();if(!t)return;S.msgs.push({id:uid('m'),student:s.id,from:'docente',text:t.slice(0,600),date:new Date().toISOString(),read:false});save();toast('Mensaje enviado a la familia de '+s.first);openFamMsg(id)}}
+const famUnreadT=id=>(S.msgs||[]).filter(m=>m.student===id&&m.from==='familia'&&!m.read).length;
+
 
 /* =========================================================
    PANEL DOCENTE — shell con barra lateral navy de Stitch
@@ -1175,7 +1339,7 @@ function openDiag(id,attId){const s=stu(id);const mine=S.attempts.filter(a=>a.st
       <div class="flex gap-4 items-start justify-between"><div class="flex gap-4 items-start">${ava(s,'w-20 h-20','text-5xl')}<div><h2 class="text-[28px] sm:text-[32px] font-medium tracking-tight">Diagnóstico de pronunciación – ${esc(fullName(s))}</h2>
         <span class="inline-flex items-center gap-1 mt-1 px-3 py-0.5 rounded-full bg-tertiary-fixed/60 text-on-tertiary-fixed-variant text-[13px] font-semibold">${ic('check_circle','text-[16px]')} ${a.mode==='offline'?'Modo Aula Activo (Wav2Vec 2.0 Local Engine)':'Evaluado en la nube (Wav2Vec 2.0 GPU)'}</span>
         <div class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[14px] text-slate-600"><span>${ic('school','text-[16px]')} Estudiante: ${esc(cl.name)}</span><span>${ic('child_care','text-[16px]')} Edad: ${s.age||7} años</span><span>${ic('domain','text-[16px]')} ${esc(S.school)}</span><span class="text-primary">${ic('schedule','text-[16px]')} Grabación: ${dstr(a.date)}, ${tstr(a.date)}</span></div></div></div>
-        <button data-act="close" class="w-10 h-10 rounded-full bg-slate-100 grid place-items-center shrink-0" aria-label="Cerrar">${ic('close')}</button></div>
+        <div class="flex gap-2 shrink-0"><button data-act="famMsgT" data-id="${s.id}" class="${tbtn}">${ic('chat','text-[18px]')} Mensaje a la familia</button><button data-act="close" class="w-10 h-10 rounded-full bg-slate-100 grid place-items-center shrink-0" aria-label="Cerrar">${ic('close')}</button></div></div>
       <div class="rounded-[1.5rem] bg-surface-container-low p-4 sm:p-6 flex flex-col gap-4">
         <div class="flex flex-wrap items-center gap-3 justify-between"><div class="flex flex-wrap items-center gap-3"><span class="text-[13px] tracking-wider font-semibold text-slate-600">ESTÍMULO REGISTRADO:</span><span class="bg-white px-5 py-1.5 rounded-full text-primary font-semibold text-[28px] tracking-[.12em]">${esc(a.word.toUpperCase())}</span><span class="font-mono text-[15px]">[Objetivo: ${a.results.map(r=>'/'+r.p+'/').join(' ')}]</span></div>
           <div class="bg-white rounded-full p-1 flex gap-1 text-[13px]"><button data-act="speed" data-v="1" class="spd px-3 py-1 rounded-full bg-primary text-white font-semibold">1.0x</button><button data-act="speed" data-v="0.5" class="spd px-3 py-1 rounded-full font-semibold">0.5x <span class="text-[11px] text-slate-500">(Análisis fino)</span></button></div></div>
@@ -1214,10 +1378,11 @@ function lineChart(series,labels){const W=520,H=210,L=34,R=12,T=12,B=26,n=labels
 function vLista(){const cl=S.classrooms.find(c=>c.id===S.ui.classroom)||S.classrooms[0];const studs=S.students.filter(s=>s.classroom===cl.id);
   panel('lista',`<div class="flex flex-wrap justify-between items-end gap-3"><div><h1 class="text-[30px] font-medium tracking-tight mt-1">Lista de Estudiantes · ${esc(cl.name)}</h1><p class="text-slate-600">${studs.length} estudiantes · ${studs.filter(s=>s.consent).length} con autorización familiar</p></div></div>
   <div class="grid xl:grid-cols-[1.4fr_1fr] gap-6">
-    <section class="${tcard} p-5 min-w-0"><div class="overflow-x-auto"><table class="w-full text-[14px]"><thead><tr class="text-[12px] tracking-wider text-slate-600 bg-slate-50 text-left"><th class="py-2.5 px-3 rounded-l-xl">ESTUDIANTE</th><th>CÓDIGO</th><th>EDAD</th><th>AUTORIZACIÓN </th><th class="rounded-r-xl"></th></tr></thead><tbody>
+    <section class="${tcard} p-5 min-w-0"><div class="overflow-x-auto"><table class="w-full text-[14px]"><thead><tr class="text-[12px] tracking-wider text-slate-600 bg-slate-50 text-left"><th class="py-2.5 px-3 rounded-l-xl">ESTUDIANTE</th><th>CÓDIGO</th><th>EDAD</th><th>AUTORIZACIÓN </th><th>FAMILIA</th><th class="rounded-r-xl"></th></tr></thead><tbody>
       ${studs.map(s=>`<tr class="border-b border-slate-100"><td class="py-3 px-3"><div class="flex items-center gap-3">${ava(s,'w-10 h-10','text-xl')}<b class="font-medium">${esc(fullName(s))}</b></div></td><td class="font-mono text-[12px]">${s.code}</td><td>${s.age||'—'} años</td><td>${s.consent?`<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[12px] font-bold">Vigente</span>`:`<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[12px] font-bold">Pendiente</span>`}</td>
-        <td class="text-right whitespace-nowrap"><button data-act="diag" data-id="${s.id}" class="text-primary font-semibold text-[13px] mr-3">Diagnóstico</button><button data-act="delStu" data-id="${s.id}" class="text-red-600 font-semibold text-[13px]">Quitar</button></td></tr>`).join('')||'<tr><td colspan="5" class="py-6 text-center text-slate-500">Aún no hay estudiantes. Agrega el primero o importa la lista.</td></tr>'}
-    </tbody></table></div><p class="text-[13px] text-slate-500 mt-3">Sin autorización familiar el estudiante puede ver las palabras, pero el botón de grabar queda desactivado.</p><div class="mt-4 pt-4 border-t border-slate-100"><button data-act="reset" class="${tbtn} text-red-600">Restablecer datos de ejemplo</button></div></section>
+        <td class="whitespace-nowrap"><span class="font-mono text-[12px]">${famCode(s)}</span> <button data-act="famMsgT" data-id="${s.id}" title="Mensajes con la familia" class="relative text-primary align-middle">${ic('chat','text-[18px]')}${famUnreadT(s.id)?'<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-secondary-container"></span>':''}</button></td>
+        <td class="text-right whitespace-nowrap"><button data-act="diag" data-id="${s.id}" class="text-primary font-semibold text-[13px] mr-3">Diagnóstico</button><button data-act="delStu" data-id="${s.id}" class="text-red-600 font-semibold text-[13px]">Quitar</button></td></tr>`).join('')||'<tr><td colspan="6" class="py-6 text-center text-slate-500">Aún no hay estudiantes. Agrega el primero o importa la lista.</td></tr>'}
+    </tbody></table></div><p class="text-[13px] text-slate-500 mt-3">Sin autorización familiar el estudiante puede ver las palabras, pero el botón de grabar queda desactivado. Entregue a cada familia su código (PIN inicial 2026): con él solo ven a su propio hijo o hija.</p><div class="mt-4 pt-4 border-t border-slate-100"><button data-act="reset" class="${tbtn} text-red-600">Restablecer datos de ejemplo</button></div></section>
     <div class="flex flex-col gap-5 min-w-0">
       <section class="${tcard} p-5"><h2 class="text-[18px] font-semibold mb-3">Agregar estudiante</h2><form id="addStu" class="grid sm:grid-cols-2 gap-3" novalidate>
         ${inp('asFirst','Nombres')}${inp('asLast','Apellidos')}<label class="flex flex-col gap-1 text-[13px] font-semibold text-slate-600">Edad<select id="asAge" class="h-10 px-3 rounded-lg border border-slate-300 bg-white text-slate-900"><option>6</option><option selected>7</option><option>8</option></select></label>
@@ -1393,12 +1558,12 @@ ACT.deploy=async el=>{if(deploying)return;deploying=true;const v=el.dataset.v;vM
   S.models.forEach(m=>{if(m.v===S.activeModel)m.status='listo'});S.activeModel=v;S.models.find(m=>m.v===v).status='activo';save();deploying=false;toast('Modelo v'+v+' activo sin detener el servicio');if(location.hash==='#modelos')vModelos()};
 
 ACT.reset=()=>openModal(`<div class="bg-white rounded-[1.5rem] p-6 max-w-md mx-auto mt-24 flex flex-col gap-4"><h2 class="text-[20px] font-semibold">¿Restablecer los datos de ejemplo?</h2><p class="text-slate-600">Se borran los estudiantes, palabras y sesiones que agregaste en este navegador.</p><div class="flex gap-2"><button data-act="resetYes" class="${tbtnP} bg-red-600">Restablecer</button><button data-act="close" class="${tbtn}">Cancelar</button></div></div>`);
-ACT.resetYes=async()=>{store.clear();S=seed();S.teacher.passHash=await hashPass('fonokids2026');save();P=null;toast('Datos de ejemplo restablecidos');go('inicio')};
+ACT.resetYes=async()=>{store.clear();S=seed();S.teacher.passHash=await hashPass('fonokids2026');famInit();save();P=null;toast('Datos de ejemplo restablecidos');go('inicio')};
 
 /* ============ arranque ============ */
 async function boot(){try{S=store.get()}catch(e){S=null}
   if(!S||S.v!==2){S=seed()}
-  if(!S.teacher.passHash)S.teacher.passHash=await hashPass('fonokids2026');save();
+  if(!S.teacher.passHash)S.teacher.passHash=await hashPass('fonokids2026');famInit();save();
   window.addEventListener('hashchange',route);window.addEventListener('online',()=>{paintNet();syncQueue()});window.addEventListener('offline',paintNet);route()}
 try{document.fonts&&document.fonts.load('24px "Material Symbols Outlined"','mic').then(f=>{if(!f.length)document.documentElement.classList.add('no-icons')}).catch(()=>document.documentElement.classList.add('no-icons'))}catch(e){}
 boot();
